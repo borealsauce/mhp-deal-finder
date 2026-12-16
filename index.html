@@ -211,6 +211,7 @@ var D=null,R=[],CO={},STATES=[];
 var STATUSES=['Not contacted','Texted','Called','Emailed','Talking','Pass','Dead'];
 var HIDE={'Pass':1,'Dead':1};
 // persisted sifting data (localStorage)
+var PARMA=new Set(['oh|parma estates mobile home community|2700 brookpark rd|44134','oh|brook park mobile home park|11800 brookpark rd|44130',"oh|miller's mhc, llc|8125 russell ln|44144"]);
 var NT=JSON.parse(localStorage.getItem('mhp_notes')||'{}'); // legacy key, unchanged: {parkId: note}
 var FAV=load('favs',{}),RATE=load('rates',{}),STAT=load('status',{});
 var FDEF={q:'',st:'',lmin:'',lmax:'',dmin:'',dmax:'',debt:'',phone:false,email:false,stat:'',rmin:0,fav:false,hidden:false,more:false};
@@ -269,7 +270,7 @@ var SCOLS=[
 /* ---------- filtering ---------- */
 function num(v){var x=parseFloat(v);return isNaN(x)?null:x}
 function pass(r){
-  if(F.st&&r.ab!==F.st)return false;
+  if(F.st==='PARMA'){if(!PARMA.has(r.pid0))return false}else if(F.st&&r.ab!==F.st)return false;
   var s=STAT[r.id]||'Not contacted';
   if(F.stat){if(s!==F.stat)return false}else if(!F.hidden&&HIDE[s])return false;
   if(F.fav&&!FAV[r.id])return false;
@@ -503,6 +504,7 @@ Promise.all([fetch('data.json?v='+Date.now()).then(function(r){return r.json()})
     var c=coord(r);r.clat=c?c[0]:null;r.clng=c?c[1]:null;return r});
   $('asof').textContent='Built '+D.generated;
   var fs=$('fState');STATES.forEach(function(s){var o=document.createElement('option');o.value=s.ab;o.textContent=s.name;fs.appendChild(o)});
+  (function(){var o=document.createElement('option');o.value='PARMA';o.textContent='Parma, OH';fs.appendChild(o)})();
   var ft=$('fStat');STATUSES.forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;ft.appendChild(o)});
   syncControls();wire();build();
 }).catch(function(e){document.body.insertAdjacentHTML('beforeend','<p class="empty">Could not load data.</p>');if(window.console)console.error(e)});
